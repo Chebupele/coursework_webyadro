@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: Gadget Hub API
   version: 0.1.0
-  description: Операции с x-status planned будут реализованы на следующих этапах.
+  description: REST API магазина с cookie-сессией, каталогом и историей заказов.
 servers:
   - url: http://127.0.0.1:8080/api/v1
     description: Express
@@ -25,7 +25,6 @@ paths:
                   status: {const: ok}
   /auth/login:
     post:
-      x-status: planned
       operationId: login
       summary: Войти и получить HttpOnly cookie сессии
       requestBody:
@@ -51,7 +50,6 @@ paths:
                 $ref: '#/components/schemas/Error'
   /auth/logout:
     post:
-      x-status: planned
       operationId: logout
       summary: Завершить текущую сессию
       responses:
@@ -59,7 +57,6 @@ paths:
           description: Сессия завершена и cookie удалена
   /auth/session:
     get:
-      x-status: planned
       operationId: getSession
       summary: Получить текущего пользователя
       security:
@@ -71,7 +68,6 @@ paths:
           $ref: '#/components/responses/Unauthorized'
   /goods:
     get:
-      x-status: planned
       operationId: getGoods
       summary: Получить каталог или публичную подборку
       security:
@@ -97,7 +93,6 @@ paths:
           $ref: '#/components/responses/Unauthorized'
   /orders:
     get:
-      x-status: planned
       operationId: getOrders
       summary: Получить заказы текущего пользователя
       security:
@@ -114,7 +109,6 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
     post:
-      x-status: planned
       operationId: createOrder
       summary: Рассчитать сумму на сервере и сохранить заказ
       security:
@@ -201,7 +195,11 @@ components:
             required: [productId, quantity]
             properties:
               productId: {type: integer, minimum: 1}
-              quantity: {type: integer, minimum: 1}
+              quantity:
+                type: integer
+                minimum: 1
+                maximum: 999
+                description: Сумма количеств повторяющихся строк одного товара также ограничена 999.
         phone: {type: string, minLength: 1}
         email: {type: string, format: email}
         fulfillment: {type: string, enum: [pickup, delivery]}

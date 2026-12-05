@@ -10,6 +10,7 @@ export async function apiRequest(path, { method = 'GET', body, signal } = {}) {
   const response = await fetch(API_BASE + path, {
     method,
     headers,
+    cache: 'no-store',
     body: body === undefined ? undefined : JSON.stringify(body),
     signal,
   });

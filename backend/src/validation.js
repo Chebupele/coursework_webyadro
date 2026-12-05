@@ -37,7 +37,11 @@ export function parseOrderRequest(body) {
       || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > MAX_QUANTITY) {
       throw badRequest('Некорректная позиция заказа');
     }
-    quantities.set(item.productId, (quantities.get(item.productId) ?? 0) + item.quantity);
+    const quantity = (quantities.get(item.productId) ?? 0) + item.quantity;
+    if (quantity > MAX_QUANTITY) {
+      throw badRequest('Количество одного товара не должно превышать ' + MAX_QUANTITY);
+    }
+    quantities.set(item.productId, quantity);
   }
 
   if (typeof phone !== 'string' || phone.trim() === '') {
