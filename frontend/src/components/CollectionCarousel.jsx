@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { apiRequest } from '../api/client.js';
 import ProductCard from '../features/catalog/ProductCard.jsx';
+import ProductModal from '../features/catalog/ProductModal.jsx';
 
 export default function CollectionCarousel({ collection, title, description }) {
   const [products, setProducts] = useState([]);
   const [status, setStatus] = useState('loading');
   const [start, setStart] = useState(0);
   const [attempt, setAttempt] = useState(0);
+  const [selected, setSelected] = useState(null);
   const titleId = 'collection-title-' + collection;
   const listId = 'collection-list-' + collection;
 
@@ -64,7 +66,7 @@ export default function CollectionCarousel({ collection, title, description }) {
           {status === 'ready' && products.length === 0 && <p>Пока нет товаров в этой подборке.</p>}
           <ul className="product-grid" id={listId} aria-live="polite">
             {status === 'ready' && visible.map((product) => (
-              <li key={product.id}><ProductCard product={product} /></li>
+              <li key={product.id}><ProductCard product={product} onOpen={setSelected} /></li>
             ))}
           </ul>
         </div>
@@ -76,6 +78,7 @@ export default function CollectionCarousel({ collection, title, description }) {
           onClick={() => move(1)}
         >›</button>
       </div>
+      {selected && <ProductModal product={selected} onClose={() => setSelected(null)} />}
     </section>
   );
 }

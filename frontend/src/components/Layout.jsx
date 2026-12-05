@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../features/auth/AuthProvider.jsx';
 import Modal from './Modal.jsx';
+import { useCart } from '../features/cart/CartProvider.jsx';
 
 export default function Layout() {
   const { user, logout } = useAuth();
+  const { count, error: cartError } = useCart();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(false);
   const navigate = useNavigate();
@@ -37,6 +39,7 @@ export default function Layout() {
               <>
                 <NavLink to="/cart">
                   <img src="/assets/icons/card.svg" alt="" />Корзина
+                  {count > 0 && <span className="cart-badge" aria-label={'Товаров в корзине — ' + count}>{count}</span>}
                 </NavLink>
                 <button className="nav-button" onClick={signOut} disabled={pending}>
                   {pending ? 'Выходим…' : 'Выйти'}
@@ -52,6 +55,7 @@ export default function Layout() {
       </header>
       <main className={'main-content' + (location.pathname === '/login' ? ' login-main' : '')}>
         <div className="container">
+          {cartError && <p className="storage-error" role="alert">{cartError}</p>}
           <Outlet />
         </div>
       </main>

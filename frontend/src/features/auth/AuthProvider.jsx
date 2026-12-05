@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { apiRequest } from '../../api/client.js';
 
 const AuthContext = createContext(null);
@@ -44,8 +44,10 @@ export function AuthProvider({ children }) {
     setAttempt((value) => value + 1);
   }
 
+  const expireSession = useCallback(() => setUser(null), []);
+
   return (
-    <AuthContext.Provider value={{ user, status, login, logout, retry }}>
+    <AuthContext.Provider value={{ user, status, login, logout, retry, expireSession }}>
       {children}
     </AuthContext.Provider>
   );
