@@ -1,7 +1,6 @@
 import { Router } from 'express';
 import { badRequest } from '../errors.js';
 import { requireSession } from '../middleware/session.js';
-import { getGoodsMap } from '../services/goods.js';
 import { createOrder, listOrders } from '../services/orders.js';
 import { parseOrderRequest } from '../validation.js';
 
@@ -15,29 +14,11 @@ orders.get('/orders', async (request, response) => {
 
 orders.post('/orders', async (request, response) => {
   const data = parseOrderRequest(request.body);
-  const goodsMap = await getGoodsMap();
-
-  let totalRub = 0;
-  let itemCount = 0;
-  const lines = data.items.map(({ productId, quantity }) => {
-    const product = goodsMap.get(productId);
-    if (!product) throw badRequest(`Товар ${productId} не найден`);
-    totalRub += product.priceRub * quantity;
-    itemCount += quantity;
-    return { productId, name: product.name, priceRub: product.priceRub, quantity };
-  });
-
-  const order = await createOrder(request.session.user.id, {
-    items: lines,
-    phone: data.phone,
-    ...(data.email && { email: data.email }),
-    fulfillment: data.fulfillment,
-    ...(data.address && { address: data.address }),
-    payment: data.payment,
-    giftWrap: data.giftWrap,
-    itemCount,
-    totalRub,
-  });
+  const requestId = request.get('Idempotency-Key');
+  if (requestId !== undefined && (!requestId.trim() || requestId.length > 128)) {
+    throw badRequest('Idempotency-Key должен содержать от 1 до 128 символов');
+  }
+  const order = await createOrder(request.session.user.id, data, requestId);
 
   response.status(201).json(order);
 });

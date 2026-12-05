@@ -54,6 +54,7 @@ export default function LoginPage() {
             name="username"
             autoComplete="username"
             required
+            onChange={() => setErrors((previous) => ({ ...previous, username: undefined }))}
             aria-invalid={Boolean(errors.username)}
             aria-describedby={errors.username ? 'username-error' : undefined}
           />
@@ -67,6 +68,7 @@ export default function LoginPage() {
             type="password"
             autoComplete="current-password"
             required
+            onChange={() => setErrors((previous) => ({ ...previous, password: undefined }))}
             aria-invalid={Boolean(errors.password)}
             aria-describedby={errors.password ? 'password-error' : undefined}
           />

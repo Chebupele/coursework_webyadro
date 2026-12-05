@@ -29,7 +29,7 @@ export default function Layout() {
       <header className="site-header">
         <div className="container header-content">
           <Link className="brand" to="/" aria-label="Gadget Hub — главная">
-            <span>Gadget</span> Hub
+            <img src="/assets/icons/brand.png" alt="Gadget Hub" width="145" height="40" />
           </Link>
           <nav className="site-nav" aria-label="Основная навигация">
             <NavLink to="/catalog">
@@ -53,7 +53,7 @@ export default function Layout() {
           </nav>
         </div>
       </header>
-      <main className={'main-content' + (location.pathname === '/login' ? ' login-main' : '')}>
+      <main className={'main-content' + (location.pathname === '/login' ? ' login-main' : '') + (location.pathname === '/' ? ' home-main' : '')}>
         <div className="container">
           {cartError && <p className="storage-error" role="alert">{cartError}</p>}
           <Outlet />

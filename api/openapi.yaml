@@ -113,6 +113,15 @@ paths:
       summary: Рассчитать сумму на сервере и сохранить заказ
       security:
         - sessionCookie: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: false
+          description: Повтор того же заказа с тем же ключом возвращает прежний результат. Ключ хранится вместе с заказом для текущего пользователя.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
       requestBody:
         required: true
         content:
@@ -130,6 +139,12 @@ paths:
           $ref: '#/components/responses/InvalidRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '409':
+          description: Ключ повторной отправки уже использован с другими данными
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
 components:
   securitySchemes:
     sessionCookie:

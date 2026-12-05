@@ -4,6 +4,14 @@ export default function HomePage() {
   return (
     <div className="home-page">
       <h1 className="visually-hidden">Gadget Hub — магазин надёжных гаджетов</h1>
+      <img
+        className="sale-banner"
+        src="/assets/illustrations/sale-banner.webp"
+        width="1240"
+        height="560"
+        fetchPriority="high"
+        alt="Скидка 10% на умного робота-друга Red solution Reddy Air — 27 990 ₽"
+      />
       <CollectionCarousel
         collection="hits"
         title="Хиты продаж"
@@ -17,9 +25,9 @@ export default function HomePage() {
       <section className="advantages" aria-labelledby="advantages-title">
         <h2 id="advantages-title">Преимущества</h2>
         <ul>
-          <li><span aria-hidden="true">↗</span><h3>Утром заказали,<br />вечером получили</h3></li>
-          <li><span aria-hidden="true">₽</span><h3>С товаром что-то не так?<br />Вернём деньги</h3></li>
-          <li><span aria-hidden="true">✓</span><h3>Только оригинальные<br />товары</h3></li>
+          <li><img src="/assets/icons/delivery.png" alt="" width="72" height="80" /><h3>Утром заказали,<br />вечером получили</h3></li>
+          <li><img src="/assets/icons/refund.png" alt="" width="72" height="80" /><h3>С товаром что-то не так?<br />Вернём деньги</h3></li>
+          <li><img src="/assets/icons/original.png" alt="" width="76" height="80" /><h3>Только оригинальные<br />товары</h3></li>
         </ul>
       </section>
       <section className="contacts" aria-labelledby="contacts-title">

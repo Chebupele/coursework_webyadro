@@ -41,9 +41,7 @@ export default function CollectionCarousel({ collection, title, description }) {
   return (
     <section className="collection" aria-labelledby={titleId} aria-busy={status === 'loading'}>
       <div className="collection-intro">
-        <span className={'collection-symbol ' + collection} aria-hidden="true">
-          {collection === 'hits' ? '★' : '✦'}
-        </span>
+        <img className="collection-symbol" src={'/assets/icons/' + collection + '.png'} alt="" width="56" height="56" />
         <h2 id={titleId}>{title}</h2>
         <p>{description}</p>
       </div>

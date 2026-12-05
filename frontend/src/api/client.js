@@ -1,11 +1,12 @@
 const API_BASE = '/api/v1';
 
-export async function apiRequest(path, { method = 'GET', body, signal } = {}) {
+export async function apiRequest(path, { method = 'GET', body, signal, requestId } = {}) {
   const headers = new Headers({ Accept: 'application/json' });
 
   if (body !== undefined) {
     headers.set('Content-Type', 'application/json');
   }
+  if (requestId) headers.set('Idempotency-Key', requestId);
 
   const response = await fetch(API_BASE + path, {
     method,

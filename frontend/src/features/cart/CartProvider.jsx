@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState, useSyncExternalStore } from 'react';
 import { useAuth } from '../auth/AuthProvider.jsx';
-import { MAX_QUANTITY, parseCart } from './storage.js';
+import { MAX_QUANTITY, parseCart, parseCartState } from './storage.js';
 
 const CartContext = createContext(null);
 const CHANGE_EVENT = 'gadget-hub-cart-change';
@@ -33,17 +33,27 @@ export function CartProvider({ children }) {
     ? 'Не удалось сохранить корзину. Разрешите хранение данных в настройках браузера и попробуйте ещё раз.'
     : '';
 
-  function update(transform) {
-    if (!key) return;
+  async function update(transform, orderNumber) {
+    if (!key) return false;
     try {
-      const current = parseCart(localStorage.getItem(key));
-      const next = transform(current);
-      if (next.length) localStorage.setItem(key, JSON.stringify(next));
-      else localStorage.removeItem(key);
+      function save() {
+        const current = parseCartState(localStorage.getItem(key));
+        if (orderNumber && current.completedOrders.includes(orderNumber)) return;
+        const items = transform(current.items);
+        const completedOrders = orderNumber
+          ? [...current.completedOrders, orderNumber] : current.completedOrders;
+        if (items.length || completedOrders.length) {
+          localStorage.setItem(key, JSON.stringify({ items, completedOrders }));
+        } else localStorage.removeItem(key);
+      }
+      if (navigator.locks) await navigator.locks.request(key, save);
+      else save();
       setWriteError(null);
       window.dispatchEvent(new Event(CHANGE_EVENT));
+      return true;
     } catch {
       setWriteError({ key });
+      return false;
     }
   }
 
@@ -63,9 +73,16 @@ export function CartProvider({ children }) {
     update((current) => current.filter((item) => !productIds.includes(item.productId)));
   }
 
+  function completeOrder(orderNumber, purchasedItems) {
+    const quantities = new Map(purchasedItems.map((item) => [item.productId, item.quantity]));
+    return update((current) => current
+      .map((item) => ({ ...item, quantity: Math.max(0, item.quantity - (quantities.get(item.productId) ?? 0)) }))
+      .filter((item) => item.quantity > 0), orderNumber);
+  }
+
   const count = items.reduce((total, item) => total + item.quantity, 0);
   return (
-    <CartContext.Provider value={{ items, count, error, changeQuantity, remove }}>
+    <CartContext.Provider value={{ items, count, error, changeQuantity, remove, completeOrder }}>
       {children}
     </CartContext.Provider>
   );
